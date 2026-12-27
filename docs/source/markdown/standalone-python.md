@@ -17,7 +17,7 @@ conda activate mtms-client
 Choose a wheel matching the host's interface revision from
 [GitHub Releases](https://github.com/connect2brain/mtms/releases).
 Build targets are Windows x64, Ubuntu 24.04 x64 and experimentally macOS
-on Apple Silicon. For a PR build, download and unzip the matching workflow
+on Apple Silicon. For a manual build, download and unzip the matching workflow
 artifact. Install inside the activated environment, without a second virtualenv.
 Do not source another mTMS workspace in this shell.
 
@@ -86,5 +86,7 @@ simulator alone cannot satisfy that startup sequence.
 ## Maintainers
 
 The Python API wheels workflow builds the interfaces from the same commit
-as the API. PR builds upload test artifacts only. Publishing a GitHub release
-tagged `mtms-api-vX.Y.Z` attaches the wheels after the matrix passes.
+as the API. To build artifacts on demand, select **Actions → Python API wheels
+→ Run workflow** and choose a branch. Publishing a GitHub release tagged
+`mtms-api-vX.Y.Z` attaches the wheels to that release after all builds pass.
+The workflow never publishes to PyPI.

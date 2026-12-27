@@ -1,10 +1,5 @@
 name: Python API wheels
 on:
-  pull_request:
-    paths:
-      - api/python/**
-      - interfaces/**
-      - .github/workflows/python-api.yml
   workflow_dispatch:
   release:
     types: [published]
