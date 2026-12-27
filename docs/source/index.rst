@@ -12,6 +12,7 @@ Contents
    :maxdepth: 1
 
    Installation guide <markdown/installation-guide.md>
+   Standalone Python client <markdown/standalone-python.md>
    Python API <rst/python-api.rst>
    Matlab API <rst/matlab-api.rst>
    mTMS device interfaces <markdown/mtms-device-interfaces.md>
