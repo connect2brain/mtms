@@ -20,9 +20,6 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022, macos-15]
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: micromamba-shell {0}
     steps:
       - uses: actions/checkout@v4
       - uses: mamba-org/setup-micromamba@v2
@@ -35,7 +32,7 @@ jobs:
             colcon-common-extensions cmake ninja compilers
       - name: Build ROS interfaces
         run: >-
-          colcon build --base-paths interfaces --merge-install --build-base b
+          micromamba run -n mtms colcon build --base-paths interfaces --merge-install --build-base b
           --install-base i --packages-up-to mtms_device_interfaces
           mtms_system_interfaces mtms_experiment_interfaces mtms_trial_interfaces
           mtms_trigger_interfaces mtms_targeting_interfaces mtms_waveform_interfaces
@@ -43,7 +40,7 @@ jobs:
       - name: Package native modules and API
         env:
           MTMS_VERSION: ${{ github.event.release.tag_name || format('0.1.dev{0}', github.run_number) }}
-        run: python api/python/build_wheel.py i
+        run: micromamba run -n mtms python api/python/build_wheel.py i
       - uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.os }}
