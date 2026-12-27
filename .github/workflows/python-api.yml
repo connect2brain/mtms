@@ -1,0 +1,66 @@
+name: Python API wheels
+on:
+  pull_request:
+    paths:
+      - api/python/**
+      - interfaces/**
+      - .github/workflows/python-api.yml
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'release' || startsWith(github.ref_name, 'mtms-api-v')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: micromamba-shell {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: mtms
+          create-args: >-
+            -c conda-forge -c robostack-jazzy
+            python=3.12 pip wheel=0.45 packaging
+            ros-jazzy-ros-base ros-jazzy-rmw-cyclonedds-cpp
+            colcon-common-extensions cmake ninja compilers
+      - name: Build ROS interfaces
+        run: >-
+          colcon build --base-paths interfaces --merge-install --build-base b
+          --install-base i --packages-up-to mtms_device_interfaces
+          mtms_system_interfaces mtms_experiment_interfaces mtms_trial_interfaces
+          mtms_trigger_interfaces mtms_targeting_interfaces mtms_waveform_interfaces
+          mtms_event_interfaces --cmake-args -DBUILD_TESTING=OFF
+      - name: Package native modules and API
+        env:
+          MTMS_VERSION: ${{ github.event.release.tag_name || format('0.1.dev{0}', github.run_number) }}
+        run: python api/python/build_wheel.py i
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.os }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          merge-multiple: true
+      - run: gh release upload "$GITHUB_REF_NAME" ./*.whl --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
